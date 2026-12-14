@@ -70,6 +70,15 @@ jobs:
           kernel/deps/setup.sh --stage1
           kernel/deps/setup.sh --stage2
 
+      - name: Print kernel header export diagnostics
+        if: always()
+        run: |
+          if [ -f build/mtk-hakios/kernel/deps/exporthdrs.log ]; then
+            tail -n 250 build/mtk-hakios/kernel/deps/exporthdrs.log
+          else
+            echo "kernel/deps/exporthdrs.log was not created"
+          fi
+
       - name: Build reference ARM64 XNU kernel
         working-directory: build/mtk-hakios
         run: |
@@ -90,6 +99,7 @@ jobs:
           retention-days: 14
           path: |
             build/Ios-mtk-host-checks.log
+            build/mtk-hakios/kernel/deps/exporthdrs.log
             build/Ios-reference-kernel-build.log
             build/Ios-reference-kernel.sha256
             build/xnu-8796-hakios/BUILD/obj/DEVELOPMENT_ARM64_BCM2837/mach.development.bcm2837
