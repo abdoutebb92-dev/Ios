@@ -3,6 +3,9 @@
 ## M0 — repository and CI scaffold
 - [x] Device-specific repository layout
 - [x] CI metadata and shell validation
+- [x] Search public X6728 Android/recovery trees and official kernel-source catalog
+- [x] Identify related MediaTek HakiOS port as reference only
+- [ ] Download/review official kernel source and pin exact source revisions
 - [ ] Capture live hardware inventory
 
 ## M1 — MediaTek boot feasibility
