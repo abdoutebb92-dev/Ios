@@ -1,0 +1,13 @@
+artifacts/*
+!artifacts/.gitkeep
+x6728-capture/
+*.dtb
+*.img
+*.bin
+*.elf
+*.ipsw
+*.zip
+*.tar
+*.tar.gz
+*.log
+.DS_Store
