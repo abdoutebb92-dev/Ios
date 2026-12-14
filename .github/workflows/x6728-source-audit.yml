@@ -1,0 +1,76 @@
+name: X6728 official kernel source audit
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/x6728-source-audit.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: x6728-source-audit-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    name: Inspect official HOT 60i MT6769 source metadata
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Download official Infinix source archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          URL="https://d1wd32b69guoqm.cloudfront.net/opensource/android15_kernel_MT6769.tar.gz"
+          curl --retry 5 --retry-all-errors --retry-delay 3 -fL "$URL" -o /tmp/android15_kernel_MT6769.tar.gz
+          test -s /tmp/android15_kernel_MT6769.tar.gz
+          file /tmp/android15_kernel_MT6769.tar.gz
+          sha256sum /tmp/android15_kernel_MT6769.tar.gz | tee source-sha256.txt
+          tar -tzf /tmp/android15_kernel_MT6769.tar.gz > source-file-list.txt
+
+      - name: Inventory device-tree and configuration sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p audit/extract
+          grep -Ei '(^|/)([^/]+\\.(dts|dtsi|dtso)|defconfig|Kconfig)$' source-file-list.txt \
+            | tee audit/device-tree-file-inventory.txt || true
+          tar -xzf /tmp/android15_kernel_MT6769.tar.gz -C audit/extract \
+            --wildcards --no-anchored '*.dts' --wildcards --no-anchored '*.dtsi' \
+            --wildcards --no-anchored '*.dtso' --wildcards --no-anchored '*defconfig' \
+            --wildcards --no-anchored 'Kconfig' 2>audit/extract-warnings.log || true
+          {
+            echo "# HOT 60i official kernel source audit"
+            echo
+            echo "- Source URL: $URL"
+            echo "- Archive SHA256:"
+            cat source-sha256.txt
+            echo
+            echo "## Device-tree/config file count"
+            wc -l < audit/device-tree-file-inventory.txt
+            echo
+            echo "## Platform and hardware matches"
+            grep -RInE 'compatible|mediatek,.*(gic|uart|msdc|mmc|mali|gpu|dsi)|arm,gic|arm,psci|reserved-memory|memory@[0-9a-f]|mt6768|mt6769|helio' audit/extract \
+              > audit/hardware-match-index.txt || true
+            sed -n '1,1200p' audit/hardware-match-index.txt
+          } > audit/X6728_SOURCE_AUDIT.md
+          {
+            echo "Archive listing entries: $(wc -l < source-file-list.txt)"
+            echo "DTS/DTSI/config paths: $(wc -l < audit/device-tree-file-inventory.txt)"
+            echo "Extracted audit files: $(find audit/extract -type f | wc -l)"
+          } | tee audit/summary.txt
+
+      - name: Upload source audit report (no vendor binaries)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: x6728-official-kernel-source-audit
+          retention-days: 14
+          if-no-files-found: warn
+          path: |
+            source-sha256.txt
+            source-file-list.txt
+            audit/*.txt
+            audit/*.md
