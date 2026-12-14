@@ -15,7 +15,7 @@ This is a source inventory for a native Darwin/XNU experiment. It is not evidenc
   - Includes `BoardConfig.mk`, product makefiles, recovery init and prebuilt DTB.
   - The BoardConfig identifies ARM64, uses `TARGET_BOARD_PLATFORM := mt6768`, boot header v4, page size 4096, a prebuilt DTB and separate DTBO.
   - These are Android recovery packaging values. They must not be treated as XNU physical addresses or as proof that a UEFI implementation exists.
-- The repository's LineageOS workflow already references these candidate source repositories and branches:
+- The separate LineageOS workflow in this account references these candidate repositories and branches, but a fresh public GitHub repository search and direct content fetch did not verify those repositories as currently accessible. Treat them as unverified until their clone URLs and refs succeed:
   - `Andrikurn/android_device_infinix_X6728` — `lineage-23.2`
   - `Andrikurn/android_vendor_infinix_X6728` — `lineage-23.2`
   - `Andrikurn/android_device_infinix_X6728-kernel` — `sixteen`
@@ -34,7 +34,7 @@ This is the highest-priority kernel source for extracting the real SoC DTS, boar
 - Common XNU port: https://github.com/oosexgang/hakios-xnu-kernel
 - Experimental Infinix Hot 20 / MT6768 device port: https://github.com/Scion-Project/hakios-mt6768
 - The MT6768 port documents a MediaTek-specific loader and XNU drivers for eMMC, Mali-G52, touchscreen, keys and connectivity.
-- It targets **Infinix Hot 20 (X6826B, MT6768 / Helio G85)**, not HOT 60i X6728. It is a design/code reference only. Do not reuse its DTB, memory map, interrupt numbers, GPIOs, panel/touch configuration, firmware, boot image, partition operations or flashing scripts on X6728.
+- It targets **Infinix Hot 20 (X6826B, MT6768 / Helio G85)**, not HOT 60i X6728. It is a design/code reference only. Its documented run procedure writes a boot image to `boot_a` and creates a separate system partition; neither operation will be copied into this project. Do not reuse its DTB, memory map, interrupt numbers, GPIOs, panel/touch configuration, firmware, boot image, partition operations or flashing scripts on X6728.
 - HakiOS's primary phone port is Qualcomm-based; its own documentation says another device needs its own device tree, UEFI/loader platform, drivers and firmware.
 
 ## Important platform ambiguity to resolve
@@ -67,6 +67,7 @@ The Android device/recovery trees are valuable sources for hardware descriptions
 - [x] Found official HOT 60i Android 15 kernel-source listing.
 - [x] Found a related but non-identical MediaTek HakiOS port.
 - [ ] Download and inspect the official MT6769 kernel archive.
+- [ ] Resolve the LineageOS workflow's currently unverified Andrikurn repository URLs.
 - [ ] Verify LineageOS device/vendor/kernel repositories and pin revisions.
 - [ ] Obtain and inspect X6728's live DTB/DTBO and boot-chain evidence.
 - [ ] Build a non-destructive loader/EFI proof.
