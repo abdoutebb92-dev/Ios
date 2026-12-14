@@ -34,10 +34,32 @@ jobs:
 
       - name: Install Theos and iPhoneOS SDK
         run: |
+          set -euo pipefail
           export THEOS="$HOME/theos"
-          bash -c "$(curl -fsSL https://raw.githubusercontent.com/theos/theos/master/bin/install-theos)"
+          mkdir -p "$THEOS/toolchain" "$THEOS/sdks"
+
+          # Install Theos itself without invoking install-sdk, whose GitHub API
+          # lookup failed on the previous Actions run.
+          git clone --depth=1 --recurse-submodules https://github.com/theos/theos.git "$THEOS"
+
+          # Match Theos' official Linux x86_64 toolchain asset, using a direct
+          # release URL instead of the installer/API discovery path.
+          curl --retry 5 --retry-all-errors --retry-delay 2 -fL \
+            https://github.com/L1ghtmann/llvm-project/releases/latest/download/iOSToolchain-x86_64.tar.xz \
+            -o /tmp/iOSToolchain-x86_64.tar.xz
+          tar -xJf /tmp/iOSToolchain-x86_64.tar.xz -C "$THEOS/toolchain"
+
+          # Pin the SDK release and download its asset directly (no API calls).
+          curl --retry 5 --retry-all-errors --retry-delay 2 -fL \
+            https://github.com/theos/sdks/releases/download/master-146e41f/iPhoneOS16.5.sdk.tar.xz \
+            -o /tmp/iPhoneOS16.5.sdk.tar.xz
+          tar -xJf /tmp/iPhoneOS16.5.sdk.tar.xz -C "$THEOS/sdks"
+
+          test -x "$THEOS/toolchain/linux/iphone/bin/clang"
           test -x "$THEOS/toolchain/linux/iphone/bin/ld"
           test -d "$THEOS/sdks/iPhoneOS16.5.sdk/usr/include"
+          "$THEOS/toolchain/linux/iphone/bin/clang" --version
+          du -sh "$THEOS/toolchain/linux/iphone" "$THEOS/sdks/iPhoneOS16.5.sdk"
 
       - name: Fetch pinned MediaTek HakiOS reference
         run: |
