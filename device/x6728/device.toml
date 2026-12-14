@@ -1,0 +1,27 @@
+[device]
+name = "Infinix HOT 60i"
+model = "X6728"
+codename = "x6728"
+architecture = "arm64"
+soc_family = "MediaTek MT6769"
+android_baseline = "Android 15"
+boot_target = "native"
+status = "research"
+
+[build]
+system = "github-actions"
+artifacts = "diagnostic-only-until-validated"
+
+[hardware]
+cpu = "TBD: collect live CPU topology and MPIDR values"
+ram = "TBD: collect live FDT memory and reserved-memory"
+storage = "TBD: verify eMMC controller from live FDT"
+gpu = "TBD: verify GPU compatible string"
+display = "TBD: collect panel and DSI nodes"
+touch = "TBD: identify controller and bus"
+
+[boot]
+uefi = "not-ported"
+xnu = "not-ported"
+loader = "not-ported"
+persistent_flash_allowed = false
