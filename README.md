@@ -23,6 +23,9 @@ Collect accurate hardware data from the running Android installation:
 ## Architecture warning
 HackiOS currently has a Qualcomm-oriented implementation. X6728 is MediaTek, so this is a new SoC/platform port, not a device profile that can simply be copied from a Snapdragon phone. UEFI, loader platform code, XNU platform support and peripheral drivers need separate adaptation and validation.
 
+## Research findings
+- [Public X6728 device-tree and kernel-source inventory](docs/REPOSITORY_RESEARCH.md)
+
 ## References
 - HackiOS porting guide: https://hackiosx.dev/porting
 - HackiOS XNU: https://github.com/oosexgang/hakios-xnu-kernel
