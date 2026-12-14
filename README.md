@@ -12,6 +12,9 @@ Native Darwin/XNU porting workspace for the **Infinix HOT 60i (X6728)**.
 - Goal: native boot, initially RAM-only and non-destructive
 - Build host: GitHub Actions
 
+## Read-only device capture
+The on-device collector is at `scripts/collect-x6728-live.sh`. After downloading it to the phone, run it as root with `su -c sh collect-x6728-live.sh`. It writes a local diagnostic folder only; it does not write to partitions. Review the output and redact identifiers before sharing.
+
 ## First milestone
 Collect accurate hardware data from the running Android installation:
 1. Export the live FDT/DTB.
