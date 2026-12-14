@@ -84,6 +84,11 @@ jobs:
         run: |
           set -o pipefail
           export THEOS="$HOME/theos"
+          # Linux XNU makefiles may expand DSYMUTIL to an empty command, leaving
+          # "--minimize" to be executed by the shell (exit 127). dSYM is optional
+          # for this reference validation; skip only that debug-symbol step.
+          export DSYMUTIL=/usr/bin/true
+          command -v "$DSYMUTIL"
           kernel/build.sh -j2 -k 2>&1 | tee ../Ios-reference-kernel-build.log
           KERNEL=../xnu-8796-hakios/BUILD/obj/DEVELOPMENT_ARM64_BCM2837/mach.development.bcm2837
           test -s "$KERNEL"
@@ -94,7 +99,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: x6728-mtk-reference-build-diagnostics
+          name: mtk-reference-build-diagnostics
           if-no-files-found: warn
           retention-days: 14
           path: |
