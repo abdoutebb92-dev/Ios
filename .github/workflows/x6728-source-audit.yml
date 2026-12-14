@@ -44,7 +44,7 @@ jobs:
           {
             echo "# HOT 60i official kernel source audit"
             echo
-            echo "- Source URL: $URL"
+            echo "- Source URL: https://d1wd32b69guoqm.cloudfront.net/opensource/android15_kernel_MT6769.tar.gz"
             echo "- Archive SHA256:"
             cat source-sha256.txt
             echo
