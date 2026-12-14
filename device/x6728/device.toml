@@ -21,7 +21,7 @@ display = "6.7-inch IPS LCD, 720x1600; refresh modes and DSI panel node unverifi
 touch = "Controller and bus TBD"
 memory_card = "microSD supported, up to 1 TB (public specification)"
 board = "Infinix X6728; exact board revision TBD"
-bootloader = "Boot chain and UEFI capability not yet verified"
+bootloader = "Unlocked (user-confirmed); boot-chain and UEFI capability not yet verified"
 
 [boot]
 uefi = "not-ported"
