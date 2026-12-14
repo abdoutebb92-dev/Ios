@@ -9,8 +9,7 @@ OUT="${1:-/sdcard/Download/x6728-readonly-capture}"
 mkdir -p "$OUT"
 
 safe_props() {
-  getprop | grep -Ei '^\[(ro\.product\.|ro\.board\.|ro\.hardware\.|ro\.boot\.|ro\.build\.version\.|ro\.build\.fingerprint\]|\[(ro\.vendor\.build\.|ro\.mediatek\.|ro\.soc\.)' \
-    | sed -E 's/(serial|imei|meid|mac|wifi|bluetooth)([^]]*)\]:.*/\1\2]:[REDACTED]/I'
+  getprop | grep -E '^\\[(ro\\.product\\.(model|device|board|manufacturer|brand)|ro\\.board\\.platform|ro\\.hardware|ro\\.boot\\.(hardware|bootloader|slot_suffix|slot)|ro\\.build\\.version\\.(release|sdk)|ro\\.soc\\.(model|manufacturer)|ro\\.mediatek\\.platform|ro\\.vendor\\.mediatek\\.platform)\\]:' || true
 }
 
 safe_props > "$OUT/selected-properties.txt" 2>/dev/null || true
