@@ -4,7 +4,7 @@ model = "X6728"
 codename = "x6728"
 architecture = "arm64"
 soc_family = "MediaTek Helio G81 Ultimate"
-android_baseline = "Android 15"
+android_baseline = "Android 15 (user-confirmed)"
 boot_target = "native"
 status = "research"
 
