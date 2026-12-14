@@ -16,7 +16,7 @@ permissions:
 
 concurrency:
   group: mtk-reference-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   reference-kernel:
@@ -45,37 +45,35 @@ jobs:
 
       - name: Fetch pinned MediaTek HakiOS reference
         run: |
-          git clone --filter=blob:none https://github.com/oosexgang/xnu-kernel-mtk-helio.git ../mtk-hakios
-          git -C ../mtk-hakios fetch --depth=1 origin fa0e15fe6a991a0ec28157a934103c65b8f86038
-          git -C ../mtk-hakios checkout --detach FETCH_HEAD
-          test "$(git -C ../mtk-hakios rev-parse HEAD)" = "fa0e15fe6a991a0ec28157a934103c65b8f86038"
+          mkdir -p build
+          git clone --filter=blob:none https://github.com/oosexgang/xnu-kernel-mtk-helio.git build/mtk-hakios
+          git -C build/mtk-hakios fetch --depth=1 origin fa0e15fe6a991a0ec28157a934103c65b8f86038
+          git -C build/mtk-hakios checkout --detach FETCH_HEAD
+          test "$(git -C build/mtk-hakios rev-parse HEAD)" = "fa0e15fe6a991a0ec28157a934103c65b8f86038"
 
       - name: Run upstream host checks
-        working-directory: ../mtk-hakios
+        working-directory: build/mtk-hakios
         run: |
           make check 2>&1 | tee ../Ios-mtk-host-checks.log
 
       - name: Assemble pinned XNU source
-        working-directory: ../mtk-hakios
-        env:
-          THEOS: ${{ github.workspace }}/../theos
+        working-directory: build/mtk-hakios
         run: |
+          export THEOS="$HOME/theos"
           kernel/assemble.sh ../xnu-8796-hakios
           test -d ../xnu-8796-hakios
 
       - name: Prepare XNU build dependencies
-        working-directory: ../mtk-hakios
-        env:
-          THEOS: ${{ github.workspace }}/../theos
+        working-directory: build/mtk-hakios
         run: |
+          export THEOS="$HOME/theos"
           kernel/deps/setup.sh --stage1
           kernel/deps/setup.sh --stage2
 
       - name: Build reference ARM64 XNU kernel
-        working-directory: ../mtk-hakios
-        env:
-          THEOS: ${{ github.workspace }}/../theos
+        working-directory: build/mtk-hakios
         run: |
+          export THEOS="$HOME/theos"
           kernel/build.sh -j2 -k 2>&1 | tee ../Ios-reference-kernel-build.log
           KERNEL=../xnu-8796-hakios/BUILD/obj/DEVELOPMENT_ARM64_BCM2837/mach.development.bcm2837
           test -s "$KERNEL"
@@ -90,8 +88,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
           path: |
-            Ios-mtk-host-checks.log
-            Ios-reference-kernel-build.log
-            Ios-reference-kernel.sha256
-            ../xnu-8796-hakios/BUILD/obj/DEVELOPMENT_ARM64_BCM2837/mach.development.bcm2837
-
+            build/Ios-mtk-host-checks.log
+            build/Ios-reference-kernel-build.log
+            build/Ios-reference-kernel.sha256
+            build/xnu-8796-hakios/BUILD/obj/DEVELOPMENT_ARM64_BCM2837/mach.development.bcm2837
