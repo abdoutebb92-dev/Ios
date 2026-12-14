@@ -36,11 +36,14 @@ jobs:
         run: |
           set -euo pipefail
           export THEOS="$HOME/theos"
-          mkdir -p "$THEOS/toolchain" "$THEOS/sdks"
-
-          # Install Theos itself without invoking install-sdk, whose GitHub API
-          # lookup failed on the previous Actions run.
+          # Clone Theos before creating its toolchain/SDK directories.
+          # Creating "$THEOS" first makes git clone fail because the destination
+          # exists and is non-empty.
+          if [ -e "$THEOS" ]; then
+            rm -rf "$THEOS"
+          fi
           git clone --depth=1 --recurse-submodules https://github.com/theos/theos.git "$THEOS"
+          mkdir -p "$THEOS/toolchain" "$THEOS/sdks"
 
           # Match Theos' official Linux x86_64 toolchain asset, using a direct
           # release URL instead of the installer/API discovery path.
