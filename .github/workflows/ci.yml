@@ -1,0 +1,27 @@
+name: X6728 port scaffold CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate shell syntax
+        run: bash -n scripts/collect-device-info.sh
+      - name: Validate device metadata
+        run: python3 scripts/validate-device.py
+      - name: Check required documentation
+        run: |
+          test -s README.md
+          test -s docs/PORTING.md
+          test -s docs/HARDWARE.md
+          test -s docs/BOOT_CHAIN.md
+          test -s docs/ROADMAP.md
+          test -s device/x6728/device.toml
